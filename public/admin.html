@@ -39,7 +39,7 @@ pre{margin:0;font-family:ui-monospace,monospace;font-size:12px;overflow-x:auto}
 </div>
 
 <div id="app" hidden>
-  <div class="top"><h2>Admin Spill.id</h2><button class="g" onclick="logout()">Keluar</button></div>
+  <div class="top"><h2>Admin Spill.id</h2><div><button class="g" onclick="dl()">Backup DB</button> <button class="g" onclick="clean()">Bersihkan</button> <button class="g" onclick="logout()">Keluar</button></div></div>
   <div class="tabs">
     <button class="g on" id="t1" onclick="tab(1)">Monitoring</button>
     <button class="g" id="t2" onclick="tab(2)">Antrean <span id="pc"></span></button>
@@ -65,6 +65,13 @@ async function login(){
   if (!r.ok) { $('#lerr').textContent = (await r.json().catch(()=>({}))).error || 'Gagal masuk'; return; }
   $('#lerr').textContent=''; $('#login').hidden = true; $('#app').hidden = false; tab(1);
 }
+async function dl(){
+  const r = await fetch('/api/admin/backup', { headers: H() });
+  if (!r.ok) return alert('Backup gagal');
+  const u = URL.createObjectURL(await r.blob()); const l = document.createElement('a');
+  l.href = u; l.download = 'spill-backup.db'; l.click(); URL.revokeObjectURL(u);
+}
+async function clean(){ await fetch('/api/admin/maintenance', { method:'POST', headers: H() }); alert('Pembersihan selesai'); stats(); }
 function logout(){ sessionStorage.removeItem('at'); clearInterval(timer); location.reload(); }
 function tab(n){
   cur = n; $('#t1').classList.toggle('on', n===1); $('#t2').classList.toggle('on', n===2);
