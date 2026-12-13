@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 set -a; [ -f .env ] && . ./.env; set +a
 command -v pm2 >/dev/null || npm i -g pm2
-pm2 describe spill-id >/dev/null 2>&1 && pm2 restart spill-id --update-env || pm2 start ecosystem.config.js
+pm2 startOrRestart ecosystem.config.js --update-env
 pm2 save >/dev/null
 pkill -f "cloudflared tunnel" 2>/dev/null
 nohup cloudflared tunnel --url http://localhost:${PORT:-3000} >> cf.log 2>&1 &
