@@ -157,6 +157,52 @@ app.get('/api/admin/stats', admin, (req, res) => {
   });
 });
 
+
+// ---------- perawatan otomatis + backup ----------
+const BACKUP_DIR = path.join(__dirname, 'backups');
+fs.mkdirSync(BACKUP_DIR, { recursive: true });
+
+async function backup() {
+  const file = path.join(BACKUP_DIR, 'spill-' + new Date().toISOString().slice(0, 10) + '.db');
+  await db.backup(file);
+  fs.readdirSync(BACKUP_DIR).filter((f) => f.endsWith('.db')).sort().slice(0, -7)
+    .forEach((f) => fs.unlinkSync(path.join(BACKUP_DIR, f))); // simpan 7 terakhir
+  const { TG_BOT_TOKEN, TG_CHAT_ID } = process.env;
+  if (TG_BOT_TOKEN && TG_CHAT_ID) { // kirim salinan ke Telegram (di luar server)
+    try {
+      const fd = new FormData();
+      fd.append('chat_id', TG_CHAT_ID);
+      fd.append('document', new Blob([fs.readFileSync(file)]), path.basename(file));
+      await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendDocument`, { method: 'POST', body: fd });
+    } catch (e) { console.error('Backup Telegram gagal:', e.message); }
+  }
+  return file;
+}
+
+function maintenance() {
+  try {
+    db.prepare(`DELETE FROM confess WHERE status='pending' AND created_at < ?`).run(Date.now() - 14 * 86400e3); // antrean basi
+    db.pragma('wal_checkpoint(TRUNCATE)');
+    db.pragma('optimize');
+    for (const f of ['cf.log', 'nohup.out']) { // log tunnel jangan menumpuk
+      const p = path.join(__dirname, f);
+      try { if (fs.statSync(p).size > 5 * 1024 * 1024) fs.truncateSync(p, 0); } catch {}
+    }
+    if (process.memoryUsage().rss > (Number(process.env.MAX_RSS_MB) || 300) * 1048576) {
+      console.log('RSS terlalu tinggi, restart (PM2 akan menyalakan lagi)');
+      process.exit(0);
+    }
+  } catch (e) { console.error('Maintenance error:', e.message); }
+}
+setInterval(maintenance, 60 * 60_000).unref();
+setTimeout(() => backup().catch((e) => console.error(e.message)), 60_000).unref();
+setInterval(() => backup().catch((e) => console.error(e.message)), 24 * 3600_000).unref();
+
+app.get('/api/admin/backup', admin, async (req, res) => {
+  try { res.download(await backup()); } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post('/api/admin/maintenance', admin, (req, res) => { maintenance(); res.json({ ok: true }); });
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.listen(PORT, () => console.log('Spill.id jalan di port ' + PORT));
