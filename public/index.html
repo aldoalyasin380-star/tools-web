@@ -41,11 +41,12 @@ button.ghost.on{border-color:var(--a);color:var(--txt)}
 .msg{margin-top:8px;font-size:14px}.ok{color:#4ade80}.err{color:#f87171}
 footer{margin:48px 0 24px;text-align:center;color:var(--mut);font-size:12px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 <header><div class="wrap">
   <a class="logo" href="#">Spill.id</a>
-  <nav><a href="#tools">Tools</a><a href="#confess">Confess</a><a href="#papan">Papan</a></nav>
+  <nav><a href="#tools">Tools</a><a href="#confess">Confess</a><a href="#ngl">Link Anonim</a><a href="#papan">Papan</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -57,12 +58,15 @@ footer{margin:48px 0 24px;text-align:center;color:var(--mut);font-size:12px}
   <section id="tools">
     <h2>🛠️ Tools</h2>
     <div class="grid">
+      <div class="tool" data-t="tiktok"><div class="e">🎵</div><b>Download TikTok</b><small>Tanpa watermark</small></div>
       <div class="tool" data-t="khodam"><div class="e">🔮</div><b>Cek Khodam</b><small>Viral, gratis</small></div>
       <div class="tool" data-t="jodoh"><div class="e">💘</div><b>Cek Jodoh</b><small>Cocok nggak?</small></div>
       <div class="tool" data-t="bucin"><div class="e">🥺</div><b>Kalkulator Bucin</b><small>Seberapa bucin?</small></div>
-      <div class="tool" data-t="qr"><div class="e">▦</div><b>QR Generator</b><small>Segera hadir</small></div>
-      <div class="tool" data-t="soon"><div class="e">🎵</div><b>Download TikTok</b><small>Segera hadir</small></div>
-      <div class="tool" data-t="soon"><div class="e">🖼️</div><b>Compress Foto</b><small>Segera hadir</small></div>
+      <div class="tool" data-t="mbti"><div class="e">🧠</div><b>Tes Kepribadian</b><small>5 pertanyaan</small></div>
+      <div class="tool" data-t="qr"><div class="e">▦</div><b>QR Generator</b><small>Link / teks</small></div>
+      <div class="tool" data-t="compress"><div class="e">🖼️</div><b>Compress Foto</b><small>Kecilin ukuran</small></div>
+      <div class="tool" data-t="pdf"><div class="e">📄</div><b>Foto ke PDF</b><small>Banyak foto</small></div>
+      <div class="tool" data-t="ig"><div class="e">📸</div><b>Download IG</b><small>Belum tersedia</small></div>
     </div>
     <div class="panel" id="toolPanel" hidden>
       <div id="toolBody"></div>
@@ -72,6 +76,8 @@ footer{margin:48px 0 24px;text-align:center;color:var(--mut);font-size:12px}
 
   <section id="confess">
     <h2>🤫 Kirim Spill Anonim</h2>
+    <div class="panel" style="margin:0 0 10px"><div class="m">🔥 Topik hari ini</div><b id="topic"></b>
+      <div class="row"><button class="ghost" onclick="useTopic()">Jawab topik ini</button></div></div>
     <div class="panel">
       <textarea id="text" maxlength="1000" placeholder="Tulis apa yang mau kamu spill... (tanpa nama lengkap & nomor HP ya)"></textarea>
       <div class="row">
@@ -81,6 +87,15 @@ footer{margin:48px 0 24px;text-align:center;color:var(--mut);font-size:12px}
         <button id="send">Kirim</button>
       </div>
       <div class="msg" id="sendMsg"></div>
+    </div>
+  </section>
+
+  <section id="ngl">
+    <h2>💌 Link Pesan Anonim</h2>
+    <div class="panel">
+      <div class="out" style="margin:0 0 8px">Bikin link pribadi, bagikan ke story. Orang bisa kirim pesan anonim ke kamu.</div>
+      <div class="row"><input id="nglName" placeholder="namamu (huruf kecil, angka, _)" maxlength="20"><button onclick="nglCreate()">Buat link</button></div>
+      <div class="msg" id="nglMsg"></div><div id="nglOut"></div>
     </div>
   </section>
 
@@ -109,14 +124,20 @@ function ago(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'baru saja
 // ---------- tools ----------
 const KHODAM = ['Macan Putih','Naga Wifi','Kucing Oren Sakti','Buaya Darat','Kuntilanak Online','Genderuwo Healing','Pocong Mager','Harimau Lemot','Burung Hantu Begadang','Ayam Geprek Pedas','Tuyul Hemat','Kambing Garang'];
 const TOOLS = {
-  khodam: { html:'<b>🔮 Cek Khodam</b><div class="row"><input id="n1" placeholder="Masukkan namamu"><button onclick="khodam()">Cek</button></div>' },
-  jodoh:  { html:'<b>💘 Cek Jodoh</b><div class="row"><input id="n1" placeholder="Namamu"><input id="n2" placeholder="Nama dia"><button onclick="jodoh()">Cek</button></div>' },
-  bucin:  { html:'<b>🥺 Kalkulator Bucin</b><div class="row"><input id="n1" placeholder="Namamu"><button onclick="bucin()">Hitung</button></div>' },
-  qr:     { html:'<b>▦ QR Generator</b><div class="out">Segera hadir. Butuh backend kecil atau library QR.</div>' },
-  soon:   { html:'<b>🚧 Segera hadir</b><div class="out">Tool ini butuh backend. Lagi dikerjain.</div>' }
+  khodam: '<b>🔮 Cek Khodam</b><div class="row"><input id="n1" placeholder="Masukkan namamu"><button onclick="khodam()">Cek</button></div>',
+  jodoh:  '<b>💘 Cek Jodoh</b><div class="row"><input id="n1" placeholder="Namamu"><input id="n2" placeholder="Nama dia"><button onclick="jodoh()">Cek</button></div>',
+  bucin:  '<b>🥺 Kalkulator Bucin</b><div class="row"><input id="n1" placeholder="Namamu"><button onclick="bucin()">Hitung</button></div>',
+  tiktok: '<b>🎵 Download TikTok</b><div class="row"><input id="n1" placeholder="Tempel link TikTok"><button onclick="tiktok()">Ambil</button></div>',
+  qr:     '<b>▦ QR Generator</b><div class="row"><input id="n1" placeholder="Link atau teks"><button onclick="qr()">Buat</button></div><div id="qrbox" style="margin-top:10px;background:#fff;padding:10px;border-radius:10px;display:none;width:fit-content"></div>',
+  compress:'<b>🖼️ Compress Foto</b><div class="row"><input id="f" type="file" accept="image/*" onchange="compress()"></div><div class="row"><label class="m">Kualitas <input id="q" type="range" min="30" max="95" value="70" oninput="compress()"></label></div>',
+  pdf:    '<b>📄 Foto ke PDF</b><div class="row"><input id="f" type="file" accept="image/*" multiple><button onclick="pdf()">Buat PDF</button></div>',
+  mbti:   null,
+  ig:     '<b>📸 Download IG</b><div class="out">Belum tersedia. Instagram mewajibkan login dan sering memblokir downloader, jadi fitur ini belum dibuat.</div>'
 };
+const MBTI = [['Weekend ideal?','Rebahan di rumah','Nongkrong rame-rame'],['Kalau ada masalah?','Dipikir sendiri dulu','Cerita ke teman'],['Rencana atau spontan?','Rencana matang','Spontan aja'],['Lebih ngandelin?','Logika','Perasaan'],['Gaya chat?','Singkat jelas','Panjang & ekspresif']];
+TOOLS.mbti = '<b>🧠 Tes Kepribadian</b>' + MBTI.map((q,i)=>`<div class="out"><strong style="font-size:14px">${i+1}. ${q[0]}</strong><br><label><input type="radio" name="q${i}" value="0" style="width:auto"> ${q[1]}</label><br><label><input type="radio" name="q${i}" value="1" style="width:auto"> ${q[2]}</label></div>`).join('') + '<div class="row"><button onclick="mbti()">Lihat hasil</button></div>';
 document.querySelectorAll('.tool').forEach(el => el.onclick = () => {
-  $('#toolPanel').hidden = false; $('#toolBody').innerHTML = TOOLS[el.dataset.t].html; $('#toolOut').innerHTML = '';
+  $('#toolPanel').hidden = false; $('#toolBody').innerHTML = TOOLS[el.dataset.t]; $('#toolOut').innerHTML = '';
   $('#toolPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 function khodam(){ const n=$('#n1').value.trim(); if(!n) return;
@@ -126,6 +147,65 @@ function jodoh(){ const a=$('#n1').value.trim(), b=$('#n2').value.trim(); if(!a|
   $('#toolOut').innerHTML = `Kecocokan ${esc(a)} &amp; ${esc(b)}:<br><strong>${p}%</strong> ${p>80?'💞 jodoh banget':p>50?'😏 lumayan':'😅 mending temenan'}`; }
 function bucin(){ const n=$('#n1').value.trim(); if(!n) return;
   const p = hash('bucin'+n)%101; $('#toolOut').innerHTML = `Level bucin ${esc(n)}:<br><strong>${p}%</strong>`; }
+
+
+// ---------- tools tambahan ----------
+const fmt = (b) => b > 1048576 ? (b/1048576).toFixed(2)+' MB' : Math.round(b/1024)+' KB';
+function mbti(){ let s=0; for(let i=0;i<MBTI.length;i++){ const r=document.querySelector(`input[name=q${i}]:checked`); if(!r) return $('#toolOut').textContent='Jawab semua dulu ya.'; s+=+r.value; }
+  const R=['Si Tenang Misterius 🌙','Si Pendengar Setia 🎧','Si Santai Fleksibel 🌊','Si Pusat Perhatian ✨'];
+  $('#toolOut').innerHTML = 'Kamu adalah:<br><strong>' + R[s<=1?0:s===2?1:s===3?2:3] + '</strong>'; }
+function qr(){ const t=$('#n1').value.trim(), b=$('#qrbox'); if(!t) return;
+  if(typeof QRCode==='undefined'){ $('#toolOut').textContent='Library QR gagal dimuat, cek koneksi.'; return; }
+  b.style.display='block'; b.innerHTML=''; new QRCode(b,{text:t,width:220,height:220});
+  setTimeout(()=>{ const c=b.querySelector('canvas'); if(c) $('#toolOut').innerHTML='<a href="'+c.toDataURL('image/png')+'" download="qr.png"><button>Unduh PNG</button></a>'; },200); }
+async function toCanvas(file,max){ const bmp=await createImageBitmap(file); const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(bmp,0,0,c.width,c.height); return c; }
+const toJpeg = (c,q) => new Promise(r=>c.toBlob(r,'image/jpeg',q));
+async function compress(){ const f=$('#f').files[0]; if(!f) return;
+  try{ const b=await toJpeg(await toCanvas(f,1600),$('#q').value/100), u=URL.createObjectURL(b);
+    $('#toolOut').innerHTML=`${fmt(f.size)} → <strong>${fmt(b.size)}</strong> (${Math.round((1-b.size/f.size)*100)}% lebih kecil)<br><img src="${u}" style="max-width:100%;border-radius:10px;margin:8px 0"><br><a href="${u}" download="compressed.jpg"><button>Unduh</button></a>`;
+  }catch{ $('#toolOut').textContent='Format foto tidak didukung.'; } }
+function buildPdf(imgs){ const parts=[],offs=[],enc=new TextEncoder(); let len=0;
+  const push=(x)=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const obj=(id,fn)=>{ offs[id]=len; push(id+' 0 obj\n'); fn(); push('\nendobj\n'); };
+  push('%PDF-1.4\n'); const n=imgs.length, total=3+3*n;
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push('<< /Type /Pages /Kids ['+imgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>'));
+  imgs.forEach((im,i)=>{ const p=3+3*i,c=p+1,x=p+2, cs=`q ${im.pw} 0 0 ${im.ph} 0 0 cm /Im${i} Do Q`;
+    obj(p,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${im.pw} ${im.ph}] /Resources << /XObject << /Im${i} ${x} 0 R >> >> /Contents ${c} 0 R >>`));
+    obj(c,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(x,()=>{ push(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`); push(im.bytes); push('\nendstream'); }); });
+  const xref=len; push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for(let id=1;id<total;id++) push(String(offs[id]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'}); }
+async function pdf(){ const fs=[...$('#f').files]; if(!fs.length) return; $('#toolOut').textContent='Memproses...';
+  try{ const imgs=[]; for(const f of fs){ const c=await toCanvas(f,1600), b=await toJpeg(c,0.85), k=Math.min(1,842/Math.max(c.width,c.height));
+      imgs.push({w:c.width,h:c.height,pw:Math.round(c.width*k),ph:Math.round(c.height*k),bytes:new Uint8Array(await b.arrayBuffer())}); }
+    const blob=buildPdf(imgs), u=URL.createObjectURL(blob);
+    $('#toolOut').innerHTML=`${imgs.length} halaman · ${fmt(blob.size)}<br><a href="${u}" download="foto.pdf"><button>Unduh PDF</button></a>`;
+  }catch{ $('#toolOut').textContent='Ada foto dengan format yang tidak didukung.'; } }
+async function tiktok(){ const url=$('#n1').value.trim(), o=$('#toolOut'); if(!url) return; o.textContent='Memproses...';
+  try{ const r=await fetch('/api/tiktok?url='+encodeURIComponent(url)), d=await r.json(); if(!r.ok) throw new Error(d.error||'Gagal');
+    const dl=(u,l)=>u?`<a href="/api/tiktok/dl?u=${encodeURIComponent(u)}"><button>${l}</button></a> `:'';
+    o.innerHTML=(d.cover?`<img src="${esc(d.cover)}" style="width:120px;border-radius:10px"><br>`:'')+`<strong>${esc(d.author)}</strong><br>${esc(d.title).slice(0,120)}<br><div style="margin-top:8px">${dl(d.video,'Unduh video')}${dl(d.music,'Unduh audio')}</div>`;
+  }catch(e){ o.textContent=e.message; } }
+
+// ---------- topik harian + link anonim ----------
+const TOPICS=['Spill mantan ter-toxic','Hal paling memalukan pas sekolah','Rahasia kecil yang belum pernah kamu ceritain','Orang yang diam-diam kamu suka','Kebohongan putih terbesarmu','Pengalaman kerja paling absurd','Hal yang mau kamu bilang ke dirimu 5 tahun lalu','Kebiasaan aneh yang kamu sembunyiin','Momen paling bucin kamu','Hal yang kamu sesali tahun ini','Crush pertama kamu','Hal yang bikin overthinking tiap malam','Kenangan masa kecil paling lucu','Sifat teman yang bikin kesel tapi sayang'];
+function topic(){ $('#topic').textContent=TOPICS[Math.floor(Date.now()/864e5)%TOPICS.length]; }
+function useTopic(){ $('#text').value='['+$('#topic').textContent+'] '; $('#text').focus(); }
+let ngl=null; try{ ngl=JSON.parse(localStorage.getItem('ngl')||'null'); }catch{}
+function nglInit(){ const o=$('#nglOut'); if(!ngl){ o.innerHTML=''; return; } const link=location.origin+'/u/'+ngl.name;
+  o.innerHTML=`<div class="out">Link kamu:<br><strong style="word-break:break-all">${esc(link)}</strong></div><div class="row"><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(link)}');this.textContent='Tersalin'">Salin</button><button class="ghost" onclick="nglInbox()">Lihat pesan</button></div><div id="nglBox"></div>`; }
+async function nglCreate(){ const m=$('#nglMsg'); m.className='msg err';
+  try{ const r=await fetch('/api/ngl',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#nglName').value})}), d=await r.json().catch(()=>({}));
+    if(!r.ok){ m.textContent=d.error||'Gagal'; return; } ngl={name:d.name,key:d.key}; localStorage.setItem('ngl',JSON.stringify(ngl));
+    m.className='msg ok'; m.textContent='Link dibuat! Kunci disimpan di browser ini, jangan hapus data browser.'; nglInit();
+  }catch{ m.textContent='Koneksi bermasalah'; } }
+async function nglInbox(){ const r=await fetch('/api/ngl/'+ngl.name+'/inbox',{headers:{'x-key':ngl.key}}), l=await r.json();
+  $('#nglBox').innerHTML=Array.isArray(l)&&l.length?l.map(x=>`<div class="post"><div class="m"><span>anonim</span><span>${ago(x.t)}</span></div><p>${esc(x.text)}</p></div>`).join(''):'<div class="out">Belum ada pesan.</div>'; }
 
 // ---------- confess ----------
 // Mode API: POST /api/confess dan GET /api/confess. Kalau backend belum ada, jatuh ke mode demo (localStorage).
@@ -174,7 +254,7 @@ function render(){
     : '<div class="out">Belum ada spill. Jadi yang pertama!</div>';
 }
 $('#send').onclick = send;
-loadPosts();
+loadPosts(); nglInit(); topic();
 </script>
 </body>
 </html>
