@@ -6,33 +6,107 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Admin - Spill.id</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0f1020;color:#eef0ff;padding:16px;max-width:720px;margin:0 auto}
-input{width:100%;padding:10px;border-radius:10px;border:1px solid #2a2c52;background:#0f1030;color:#eef0ff;font:inherit}
-button{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#fff;background:#8b5cf6}
-button.d{background:#ef4444}
-.item{background:#191a33;border:1px solid #2a2c52;border-radius:12px;padding:12px;margin-top:10px}
+:root{--bg:#0f1020;--card:#191a33;--line:#2a2c52;--txt:#eef0ff;--mut:#9a9dc7;--ok:#4ade80;--warn:#facc15;--bad:#ef4444;--a:#8b5cf6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:16px;max-width:760px;margin:0 auto}
+h2{margin:0}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f1030;color:var(--txt);font:inherit}
+button{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#fff;background:var(--a)}
+button.d{background:var(--bad)}button.g{background:transparent;border:1px solid var(--line);color:var(--mut)}button.g.on{border-color:var(--a);color:var(--txt)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 .item p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
-.m{color:#9a9dc7;font-size:12px}.row{display:flex;gap:8px;margin-top:8px}
+.m{color:var(--mut);font-size:12px}.row{display:flex;gap:8px;margin-top:8px}
+.bar{height:10px;background:#0f1030;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .5s}
+.lbl{display:flex;justify-content:space-between;font-size:14px}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:8px}
+.cores div{font-size:11px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+pre{margin:0;font-family:ui-monospace,monospace;font-size:12px;overflow-x:auto}
+.err{color:#f87171;margin-top:8px}
 </style>
 </head>
 <body>
-<h2>Antrean Review</h2>
-<input id="tok" type="password" placeholder="Admin token">
-<div class="row"><button onclick="load()">Muat</button></div>
-<div id="list"></div>
+
+<div id="login">
+  <h2>Login Admin</h2>
+  <p class="m">Masukkan ADMIN_TOKEN dari file .env di server.</p>
+  <input id="tok" type="password" placeholder="Admin token" autocomplete="current-password">
+  <div class="row"><button onclick="login()">Masuk</button></div>
+  <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><h2>Admin Spill.id</h2><button class="g" onclick="logout()">Keluar</button></div>
+  <div class="tabs">
+    <button class="g on" id="t1" onclick="tab(1)">Monitoring</button>
+    <button class="g" id="t2" onclick="tab(2)">Antrean <span id="pc"></span></button>
+  </div>
+  <div id="mon"></div>
+  <div id="queue" hidden></div>
+</div>
+
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#tok').value = sessionStorage.getItem('at') || '';
-const H = () => ({ 'x-admin-token': $('#tok').value });
+const H = () => ({ 'x-admin-token': sessionStorage.getItem('at') || '' });
+let timer = null, cur = 1;
 
-async function load(){
+const fmtB = (b) => b == null ? '-' : b > 1073741824 ? (b/1073741824).toFixed(2)+' GB' : (b/1048576).toFixed(0)+' MB';
+const fmtT = (s) => { const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); return (d?d+'h ':'')+h+'j '+m+'m'; };
+const col = (p) => p > 85 ? 'var(--bad)' : p > 60 ? 'var(--warn)' : 'var(--ok)';
+const bar = (label, p, right) => `<div class="lbl"><span>${label}</span><span>${right}</span></div><div class="bar"><i style="width:${Math.min(100,p)}%;background:${col(p)}"></i></div>`;
+
+async function login(){
   sessionStorage.setItem('at', $('#tok').value);
   const r = await fetch('/api/admin/pending', { headers: H() });
-  if (!r.ok) { $('#list').innerHTML = '<p>' + esc((await r.json()).error || 'Gagal') + '</p>'; return; }
+  if (!r.ok) { $('#lerr').textContent = (await r.json().catch(()=>({}))).error || 'Gagal masuk'; return; }
+  $('#lerr').textContent=''; $('#login').hidden = true; $('#app').hidden = false; tab(1);
+}
+function logout(){ sessionStorage.removeItem('at'); clearInterval(timer); location.reload(); }
+function tab(n){
+  cur = n; $('#t1').classList.toggle('on', n===1); $('#t2').classList.toggle('on', n===2);
+  $('#mon').hidden = n!==1; $('#queue').hidden = n!==2; clearInterval(timer);
+  if (n===1){ stats(); timer = setInterval(stats, 3000); } else loadQueue();
+}
+
+async function stats(){
+  const r = await fetch('/api/admin/stats', { headers: H() });
+  if (!r.ok) return;
+  const s = await r.json();
+  const memP = Math.round(s.mem.used / s.mem.limit * 100);
+  const diskP = s.disk ? Math.round((1 - s.disk.free / s.disk.total) * 100) : 0;
+  $('#mon').innerHTML = `
+  <div class="card">
+    ${bar('CPU (server)', s.cpu.total, s.cpu.total + '%')}
+    ${bar('CPU (app ini)', s.cpu.app, s.cpu.app + '%')}
+    <div class="m">${esc(s.cpuModel)} · ${s.cores} core · load ${s.load.map(x=>x.toFixed(2)).join(' ')}</div>
+    <div class="cores">${s.cpu.cores.map((p,i)=>`<div>core ${i}<div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></div>`).join('')}</div>
+  </div>
+  <div class="card">
+    ${bar('RAM', memP, fmtB(s.mem.used) + ' / ' + fmtB(s.mem.limit) + ' (' + memP + '%)')}
+    ${s.disk ? bar('Disk', diskP, fmtB(s.disk.total - s.disk.free) + ' / ' + fmtB(s.disk.total) + ' (' + diskP + '%)') : ''}
+  </div>
+  <div class="card"><table>
+    <tr><th>App</th><td>PID ${s.app.pid} · Node ${s.app.node}</td></tr>
+    <tr><th>Memori app</th><td>RSS ${fmtB(s.app.rss)} · heap ${fmtB(s.app.heapUsed)}/${fmtB(s.app.heapTotal)}</td></tr>
+    <tr><th>Uptime app</th><td>${fmtT(s.app.uptime)}</td></tr>
+    <tr><th>Uptime server</th><td>${fmtT(s.sys.uptime)}</td></tr>
+    <tr><th>Host</th><td>${esc(s.sys.host)} · ${esc(s.sys.platform)}</td></tr>
+    <tr><th>Database</th><td>${fmtB(s.db.size)} · tayang ${s.db.published} · antrean ${s.db.pending}</td></tr>
+  </table></div>
+  ${s.top.length ? `<div class="card"><div class="m">Proses teratas (by RAM)</div><pre>${esc(['PID'.padEnd(7)+'CPU%'.padEnd(7)+'MEM%'.padEnd(7)+'CMD'].concat(s.top.map(p=>String(p.pid).padEnd(7)+String(p.cpu).padEnd(7)+String(p.mem).padEnd(7)+p.cmd)).join('\n'))}</pre></div>` : ''}
+  <div class="m" style="margin-top:8px">Update tiap 3 detik · ${new Date(s.now).toLocaleTimeString('id-ID')}</div>`;
+  $('#pc').textContent = s.db.pending ? '(' + s.db.pending + ')' : '';
+}
+
+async function loadQueue(){
+  const r = await fetch('/api/admin/pending', { headers: H() });
   const items = await r.json();
-  $('#list').innerHTML = items.length ? items.map(p => `
-    <div class="item">
+  $('#queue').innerHTML = items.length ? items.map(p => `
+    <div class="card item">
       <div class="m">#${p.id} · ${esc(p.category)} · report: ${p.reports} · ${esc(p.flags || '-')}</div>
       <p>${esc(p.text)}</p>
       <div class="row"><button onclick="act(${p.id},'approve')">Setujui</button><button class="d" onclick="act(${p.id},'del')">Hapus</button></div>
@@ -40,9 +114,9 @@ async function load(){
 }
 async function act(id, a){
   await fetch(a === 'approve' ? `/api/admin/${id}/approve` : `/api/admin/${id}`, { method: a === 'approve' ? 'POST' : 'DELETE', headers: H() });
-  load();
+  loadQueue();
 }
-if ($('#tok').value) load();
+if (sessionStorage.getItem('at')) { $('#tok').value = sessionStorage.getItem('at'); login(); }
 </script>
 </body>
 </html>
