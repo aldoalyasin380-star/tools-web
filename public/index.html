@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spill.id - Tools Gratis + Tempat Spill Anonim</title>
+<meta name="description" content="Download TikTok tanpa watermark, cek khodam, QR generator, plus kirim menfess anonim. Semua gratis.">
+<style>
+:root{--bg:#0f1020;--card:#191a33;--line:#2a2c52;--txt:#eef0ff;--mut:#9a9dc7;--a:#8b5cf6;--b:#ec4899}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:rgba(15,16,32,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{margin-left:16px;color:var(--mut);font-size:14px}
+.hero{text-align:center;padding:40px 0 24px}
+.hero h1{font-size:clamp(28px,6vw,44px);margin:0 0 8px;line-height:1.15}
+.hero p{color:var(--mut);margin:0}
+h2{margin:36px 0 12px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s}
+.tool:hover{border-color:var(--a);transform:translateY(-2px)}
+.tool .e{font-size:26px}.tool b{display:block;margin-top:6px;font-size:14px}.tool small{color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+input,textarea,select{width:100%;background:#0f1030;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+button{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 12px;font-weight:500}
+button.ghost.on{border-color:var(--a);color:var(--txt)}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+.out{margin-top:10px;color:var(--mut);font-size:14px}
+.out strong{color:var(--txt);font-size:18px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.post .m{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-bottom:6px}
+.post p{margin:0;white-space:pre-wrap;word-break:break-word}
+.post .a{margin-top:8px;display:flex;gap:14px;color:var(--mut);font-size:13px}
+.post .a span{cursor:pointer}
+.msg{margin-top:8px;font-size:14px}.ok{color:#4ade80}.err{color:#f87171}
+footer{margin:48px 0 24px;text-align:center;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#">Spill.id</a>
+  <nav><a href="#tools">Tools</a><a href="#confess">Confess</a><a href="#papan">Papan</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Tools gratis +<br>tempat spill aman</h1>
+    <p>Download, cek khodam, QR, sampai kirim menfess anonim.</p>
+  </section>
+
+  <section id="tools">
+    <h2>🛠️ Tools</h2>
+    <div class="grid">
+      <div class="tool" data-t="khodam"><div class="e">🔮</div><b>Cek Khodam</b><small>Viral, gratis</small></div>
+      <div class="tool" data-t="jodoh"><div class="e">💘</div><b>Cek Jodoh</b><small>Cocok nggak?</small></div>
+      <div class="tool" data-t="bucin"><div class="e">🥺</div><b>Kalkulator Bucin</b><small>Seberapa bucin?</small></div>
+      <div class="tool" data-t="qr"><div class="e">▦</div><b>QR Generator</b><small>Segera hadir</small></div>
+      <div class="tool" data-t="soon"><div class="e">🎵</div><b>Download TikTok</b><small>Segera hadir</small></div>
+      <div class="tool" data-t="soon"><div class="e">🖼️</div><b>Compress Foto</b><small>Segera hadir</small></div>
+    </div>
+    <div class="panel" id="toolPanel" hidden>
+      <div id="toolBody"></div>
+      <div class="out" id="toolOut"></div>
+    </div>
+  </section>
+
+  <section id="confess">
+    <h2>🤫 Kirim Spill Anonim</h2>
+    <div class="panel">
+      <textarea id="text" maxlength="1000" placeholder="Tulis apa yang mau kamu spill... (tanpa nama lengkap & nomor HP ya)"></textarea>
+      <div class="row">
+        <select id="cat">
+          <option>Bucin</option><option>Sekolah</option><option>Kantor</option><option>Keluarga</option><option>Rahasia</option>
+        </select>
+        <button id="send">Kirim</button>
+      </div>
+      <div class="msg" id="sendMsg"></div>
+    </div>
+  </section>
+
+  <section id="papan">
+    <h2>📋 Papan Spill</h2>
+    <div class="cats" id="cats"></div>
+    <div id="board"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Pesan dimoderasi. Konten berisi bullying, doxing, atau melanggar hukum akan dihapus. <a href="#" style="text-decoration:underline">Syarat &amp; Ketentuan</a></div>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const CATS = ['Semua','Bucin','Sekolah','Kantor','Keluarga','Rahasia'];
+let cat = 'Semua';
+let posts = [];
+
+// ---------- helpers ----------
+function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function hash(str){ let h=2166136261; for(const c of str.toLowerCase().trim()){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function ago(t){ const m=Math.floor((Date.now()-t)/60000); return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'; }
+
+// ---------- tools ----------
+const KHODAM = ['Macan Putih','Naga Wifi','Kucing Oren Sakti','Buaya Darat','Kuntilanak Online','Genderuwo Healing','Pocong Mager','Harimau Lemot','Burung Hantu Begadang','Ayam Geprek Pedas','Tuyul Hemat','Kambing Garang'];
+const TOOLS = {
+  khodam: { html:'<b>🔮 Cek Khodam</b><div class="row"><input id="n1" placeholder="Masukkan namamu"><button onclick="khodam()">Cek</button></div>' },
+  jodoh:  { html:'<b>💘 Cek Jodoh</b><div class="row"><input id="n1" placeholder="Namamu"><input id="n2" placeholder="Nama dia"><button onclick="jodoh()">Cek</button></div>' },
+  bucin:  { html:'<b>🥺 Kalkulator Bucin</b><div class="row"><input id="n1" placeholder="Namamu"><button onclick="bucin()">Hitung</button></div>' },
+  qr:     { html:'<b>▦ QR Generator</b><div class="out">Segera hadir. Butuh backend kecil atau library QR.</div>' },
+  soon:   { html:'<b>🚧 Segera hadir</b><div class="out">Tool ini butuh backend. Lagi dikerjain.</div>' }
+};
+document.querySelectorAll('.tool').forEach(el => el.onclick = () => {
+  $('#toolPanel').hidden = false; $('#toolBody').innerHTML = TOOLS[el.dataset.t].html; $('#toolOut').innerHTML = '';
+  $('#toolPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+function khodam(){ const n=$('#n1').value.trim(); if(!n) return;
+  $('#toolOut').innerHTML = `Khodam <b>${esc(n)}</b>:<br><strong>${KHODAM[hash(n)%KHODAM.length]}</strong>`; }
+function jodoh(){ const a=$('#n1').value.trim(), b=$('#n2').value.trim(); if(!a||!b) return;
+  const p = hash([a,b].map(x=>x.toLowerCase()).sort().join('+'))%101;
+  $('#toolOut').innerHTML = `Kecocokan ${esc(a)} &amp; ${esc(b)}:<br><strong>${p}%</strong> ${p>80?'💞 jodoh banget':p>50?'😏 lumayan':'😅 mending temenan'}`; }
+function bucin(){ const n=$('#n1').value.trim(); if(!n) return;
+  const p = hash('bucin'+n)%101; $('#toolOut').innerHTML = `Level bucin ${esc(n)}:<br><strong>${p}%</strong>`; }
+
+// ---------- confess ----------
+// Mode API: POST /api/confess dan GET /api/confess. Kalau backend belum ada, jatuh ke mode demo (localStorage).
+async function loadPosts(){
+  try {
+    const r = await fetch('/api/confess'); if(!r.ok) throw 0;
+    posts = await r.json();
+  } catch { posts = JSON.parse(localStorage.getItem('spill_demo')||'[]'); }
+  render();
+}
+async function send(){
+  const text = $('#text').value.trim(), category = $('#cat').value, m = $('#sendMsg');
+  if(text.length < 3){ m.className='msg err'; m.textContent='Tulis dulu ya.'; return; }
+  $('#send').disabled = true;
+  try {
+    const r = await fetch('/api/confess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,category})});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok){ m.className='msg err'; m.textContent = d.error || 'Ditolak.'; }
+    else { m.className='msg ok'; m.textContent = d.status==='pending' ? 'Terkirim, menunggu dicek admin.' : 'Terkirim!'; $('#text').value=''; loadPosts(); }
+  } catch {
+    // mode demo tanpa backend
+    posts.unshift({id:Date.now(),text,category,likes:0,t:Date.now()});
+    localStorage.setItem('spill_demo',JSON.stringify(posts.slice(0,50)));
+    m.className='msg ok'; m.textContent='Terkirim (mode demo).'; $('#text').value=''; render();
+  }
+  $('#send').disabled = false;
+}
+function like(id){
+  const p = posts.find(x=>x.id==id); if(!p) return; p.likes=(p.likes||0)+1;
+  fetch('/api/confess/'+id+'/like',{method:'POST'}).catch(()=>localStorage.setItem('spill_demo',JSON.stringify(posts)));
+  render();
+}
+function report(id){
+  if(!confirm('Laporkan spill ini?')) return;
+  fetch('/api/confess/'+id+'/report',{method:'POST'}).catch(()=>{});
+  posts = posts.filter(x=>x.id!=id); render();
+}
+function render(){
+  $('#cats').innerHTML = CATS.map(c=>`<button class="ghost ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('#cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;render();});
+  const list = posts.filter(p=>cat==='Semua'||p.category===cat);
+  $('#board').innerHTML = list.length ? list.map(p=>`
+    <div class="post"><div class="m"><span>#${esc(p.category)}</span><span>${ago(p.t)}</span></div>
+    <p>${esc(p.text)}</p>
+    <div class="a"><span onclick="like('${p.id}')">❤️ ${p.likes||0}</span><span onclick="report('${p.id}')">🚩 Report</span></div></div>`).join('')
+    : '<div class="out">Belum ada spill. Jadi yang pertama!</div>';
+}
+$('#send').onclick = send;
+loadPosts();
+</script>
+</body>
+</html>
