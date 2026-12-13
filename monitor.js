@@ -18,6 +18,10 @@ async function tick() {
     const s = await r.json();
     const memP = Math.round((s.mem.used / s.mem.limit) * 100);
     const diskP = s.disk ? Math.round((1 - s.disk.free / s.disk.total) * 100) : 0;
+    const e = s.expires;
+    const ex = !e ? C.y + 'belum diset (atur di halaman admin)' + C.x
+      : e.daysLeft < 0 ? C.r + 'SUDAH EXPIRED ' + -e.daysLeft + ' hari lalu' + C.x + ' (' + e.date + ')'
+      : (e.daysLeft <= 7 ? C.r : e.daysLeft <= 14 ? C.y : C.g) + e.daysLeft + ' hari lagi' + C.x + ' (' + e.date + ')';
     out = `${C.b}SPILL.ID MONITOR${C.x}  ${C.d}${s.sys.host} · ${s.sys.platform} · up ${fmtT(s.sys.uptime)}${C.x}\n\n` +
       `CPU server  ${bar(s.cpu.total)}\nCPU app     ${bar(s.cpu.app)}\n` +
       `RAM         ${bar(memP)}  ${fmtB(s.mem.used)} / ${fmtB(s.mem.limit)}\n` +
@@ -27,6 +31,7 @@ async function tick() {
       `\n\nApp: PID ${s.app.pid} · Node ${s.app.node} · up ${fmtT(s.app.uptime)}\n` +
       `Memori app: RSS ${fmtB(s.app.rss)} · heap ${fmtB(s.app.heapUsed)}/${fmtB(s.app.heapTotal)}\n` +
       `Database: ${fmtB(s.db.size)} · tayang ${s.db.published} · antrean ${s.db.pending}\n` +
+      `VPS expired: ${ex}\n` +
       (s.top.length ? `\n${C.b}PID     CPU%   MEM%   CMD${C.x}\n` + s.top.map((p) => `${String(p.pid).padEnd(8)}${String(p.cpu).padEnd(7)}${String(p.mem).padEnd(7)}${p.cmd}`).join('\n') + '\n' : '') +
       `\n${C.d}Ctrl+C untuk keluar · refresh 2 detik${C.x}\n`;
   } catch (e) {
