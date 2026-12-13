@@ -44,7 +44,7 @@ pre{margin:0;font-family:ui-monospace,monospace;font-size:12px;overflow-x:auto}
     <button class="g on" id="t1" onclick="tab(1)">Monitoring</button>
     <button class="g" id="t2" onclick="tab(2)">Antrean <span id="pc"></span></button>
   </div>
-  <div id="mon"></div>
+  <div id="exp"></div><div id="mon"></div>
   <div id="queue" hidden></div>
 </div>
 
@@ -75,14 +75,28 @@ async function clean(){ await fetch('/api/admin/maintenance', { method:'POST', h
 function logout(){ sessionStorage.removeItem('at'); clearInterval(timer); location.reload(); }
 function tab(n){
   cur = n; $('#t1').classList.toggle('on', n===1); $('#t2').classList.toggle('on', n===2);
-  $('#mon').hidden = n!==1; $('#queue').hidden = n!==2; clearInterval(timer);
+  $('#mon').hidden = $('#exp').hidden = n!==1; $('#queue').hidden = n!==2; clearInterval(timer);
   if (n===1){ stats(); timer = setInterval(stats, 3000); } else loadQueue();
 }
 
+function expCard(e){
+  if (document.activeElement && document.activeElement.id === 'expd') return;
+  let st = 'Belum diset', c = 'var(--mut)';
+  if (e) { if (e.daysLeft < 0) { st = 'SUDAH EXPIRED ' + (-e.daysLeft) + ' hari lalu'; c = 'var(--bad)'; }
+    else { st = e.daysLeft + ' hari lagi (' + e.date + ')'; c = e.daysLeft <= 7 ? 'var(--bad)' : e.daysLeft <= 14 ? 'var(--warn)' : 'var(--ok)'; } }
+  $('#exp').innerHTML = `<div class="card" style="border-color:${c}"><div class="lbl"><span>⏳ VPS expired</span><b style="color:${c}">${st}</b></div>
+    <div class="row"><input id="expd" type="date" value="${e ? e.date : ''}"><button onclick="saveExp()">Simpan</button></div>
+    <div class="m">Isi sesuai tanggal habis di dashboard Railway. Peringatan Telegram: H-7, H-3, H-2, H-1, dan hari H.</div></div>`;
+}
+async function saveExp(){
+  await fetch('/api/admin/expiry', { method: 'POST', headers: { ...H(), 'Content-Type': 'application/json' }, body: JSON.stringify({ date: $('#expd').value }) });
+  document.activeElement.blur(); stats();
+}
 async function stats(){
   const r = await fetch('/api/admin/stats', { headers: H() });
   if (!r.ok) return;
   const s = await r.json();
+  expCard(s.expires);
   const memP = Math.round(s.mem.used / s.mem.limit * 100);
   const diskP = s.disk ? Math.round((1 - s.disk.free / s.disk.total) * 100) : 0;
   $('#mon').innerHTML = `
