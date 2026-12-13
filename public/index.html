@@ -195,10 +195,19 @@ async function pdf(){ const fs=[...$('#f').files]; if(!fs.length) return; $('#to
     const blob=buildPdf(imgs), u=URL.createObjectURL(blob);
     $('#toolOut').innerHTML=`${imgs.length} halaman · ${fmt(blob.size)}<br><a href="${u}" download="foto.pdf"><button>Unduh PDF</button></a>`;
   }catch{ $('#toolOut').textContent='Ada foto dengan format yang tidak didukung.'; } }
+let TT={cap:'',tags:'',clean:''};
+async function copyText(s,btn){ try{ await navigator.clipboard.writeText(s); }catch{ const a=document.createElement('textarea'); a.value=s; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  const o=btn.textContent; btn.textContent='Tersalin ✓'; setTimeout(()=>btn.textContent=o,1500); }
 async function tiktok(){ const url=$('#n1').value.trim(), o=$('#toolOut'); if(!url) return; o.textContent='Memproses...';
   try{ const r=await fetch('/api/tiktok?url='+encodeURIComponent(url)), d=await r.json(); if(!r.ok) throw new Error(d.error||'Gagal');
     const dl=(u,l)=>u?`<a href="/api/tiktok/dl?u=${encodeURIComponent(u)}"><button>${l}</button></a> `:'';
-    o.innerHTML=(d.cover?`<img src="${esc(d.cover)}" style="width:120px;border-radius:10px"><br>`:'')+`<strong>${esc(d.author)}</strong><br>${esc(d.title).slice(0,120)}<br><div style="margin-top:8px">${dl(d.video,'Unduh video')}${dl(d.music,'Unduh audio')}</div>`;
+    TT.cap=(d.title||'').trim(); const tags=TT.cap.match(/#[\p{L}\p{N}_]+/gu)||[];
+    TT.tags=tags.join(' '); TT.clean=TT.cap.replace(/#[\p{L}\p{N}_]+/gu,'').replace(/\s+/g,' ').trim();
+    o.innerHTML=(d.cover?`<img src="${esc(d.cover)}" style="width:120px;border-radius:10px"><br>`:'')+`<strong>${esc(d.author)}</strong>`
+      +(TT.cap?`<div class="post" style="margin-top:8px"><div class="m">Caption</div><p>${esc(TT.cap)}</p></div>`:'<div class="out">Video ini tidak punya caption.</div>')
+      +`<div class="row" style="flex-wrap:wrap">${dl(d.video,'Unduh video')}${dl(d.music,'Unduh audio')}</div>`
+      +(TT.cap?`<div class="row" style="flex-wrap:wrap"><button class="ghost" onclick="copyText(TT.cap,this)">Salin caption</button>`
+        +(tags.length?`<button class="ghost" onclick="copyText(TT.clean,this)">Tanpa hashtag</button><button class="ghost" onclick="copyText(TT.tags,this)">Hashtag saja</button>`:'')+`</div>`:'');
   }catch(e){ o.textContent=e.message; } }
 
 // ---------- topik harian + link anonim ----------
