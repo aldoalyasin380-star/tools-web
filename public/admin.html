@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin - Spill.id</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f1020;color:#eef0ff;padding:16px;max-width:720px;margin:0 auto}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #2a2c52;background:#0f1030;color:#eef0ff;font:inherit}
+button{border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#fff;background:#8b5cf6}
+button.d{background:#ef4444}
+.item{background:#191a33;border:1px solid #2a2c52;border-radius:12px;padding:12px;margin-top:10px}
+.item p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.m{color:#9a9dc7;font-size:12px}.row{display:flex;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<h2>Antrean Review</h2>
+<input id="tok" type="password" placeholder="Admin token">
+<div class="row"><button onclick="load()">Muat</button></div>
+<div id="list"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#tok').value = sessionStorage.getItem('at') || '';
+const H = () => ({ 'x-admin-token': $('#tok').value });
+
+async function load(){
+  sessionStorage.setItem('at', $('#tok').value);
+  const r = await fetch('/api/admin/pending', { headers: H() });
+  if (!r.ok) { $('#list').innerHTML = '<p>' + esc((await r.json()).error || 'Gagal') + '</p>'; return; }
+  const items = await r.json();
+  $('#list').innerHTML = items.length ? items.map(p => `
+    <div class="item">
+      <div class="m">#${p.id} · ${esc(p.category)} · report: ${p.reports} · ${esc(p.flags || '-')}</div>
+      <p>${esc(p.text)}</p>
+      <div class="row"><button onclick="act(${p.id},'approve')">Setujui</button><button class="d" onclick="act(${p.id},'del')">Hapus</button></div>
+    </div>`).join('') : '<p class="m">Antrean kosong.</p>';
+}
+async function act(id, a){
+  await fetch(a === 'approve' ? `/api/admin/${id}/approve` : `/api/admin/${id}`, { method: a === 'approve' ? 'POST' : 'DELETE', headers: H() });
+  load();
+}
+if ($('#tok').value) load();
+</script>
+</body>
+</html>
