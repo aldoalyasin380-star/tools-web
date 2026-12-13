@@ -128,7 +128,7 @@ const TOOLS = {
   jodoh:  '<b>💘 Cek Jodoh</b><div class="row"><input id="n1" placeholder="Namamu"><input id="n2" placeholder="Nama dia"><button onclick="jodoh()">Cek</button></div>',
   bucin:  '<b>🥺 Kalkulator Bucin</b><div class="row"><input id="n1" placeholder="Namamu"><button onclick="bucin()">Hitung</button></div>',
   tiktok: '<b>🎵 Download TikTok</b><div class="row"><input id="n1" placeholder="Tempel link TikTok"><button onclick="tiktok()">Ambil</button></div>',
-  qr:     '<b>▦ QR Generator</b><div class="row"><input id="n1" placeholder="Link atau teks"><button onclick="qr()">Buat</button></div><div id="qrbox" style="margin-top:10px;background:#fff;padding:10px;border-radius:10px;display:none;width:fit-content"></div>',
+  qr:     '<b>▦ QR Generator</b><div class="row"><input id="n1" placeholder="Link atau teks"><button onclick="qr()">Buat</button></div><div id="qrbox" style="margin-top:10px;border-radius:10px;overflow:hidden;display:none;width:fit-content;max-width:100%"></div>',
   compress:'<b>🖼️ Compress Foto</b><div class="row"><input id="f" type="file" accept="image/*" onchange="compress()"></div><div class="row"><label class="m">Kualitas <input id="q" type="range" min="30" max="95" value="70" oninput="compress()"></label></div>',
   pdf:    '<b>📄 Foto ke PDF</b><div class="row"><input id="f" type="file" accept="image/*" multiple><button onclick="pdf()">Buat PDF</button></div>',
   mbti:   null,
@@ -156,8 +156,17 @@ function mbti(){ let s=0; for(let i=0;i<MBTI.length;i++){ const r=document.query
   $('#toolOut').innerHTML = 'Kamu adalah:<br><strong>' + R[s<=1?0:s===2?1:s===3?2:3] + '</strong>'; }
 function qr(){ const t=$('#n1').value.trim(), b=$('#qrbox'); if(!t) return;
   if(typeof QRCode==='undefined'){ $('#toolOut').textContent='Library QR gagal dimuat, cek koneksi.'; return; }
-  b.style.display='block'; b.innerHTML=''; new QRCode(b,{text:t,width:220,height:220});
-  setTimeout(()=>{ const c=b.querySelector('canvas'); if(c) $('#toolOut').innerHTML='<a href="'+c.toDataURL('image/png')+'" download="qr.png"><button>Unduh PNG</button></a>'; },200); }
+  try{
+    const q=new QRCode(document.createElement('div'),{text:t,width:128,height:128,correctLevel:QRCode.CorrectLevel.Q});
+    const m=q._oQRCode, n=m.getModuleCount();
+    const mod=Math.max(10,Math.floor(1400/(n+8))), S=(n+8)*mod;   // margin putih 4 modul di tiap sisi
+    const c=document.createElement('canvas'); c.width=c.height=S;
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,S,S); x.fillStyle='#000';
+    for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(m.isDark(r,k)) x.fillRect((k+4)*mod,(r+4)*mod,mod,mod);
+    c.style.cssText='display:block;width:100%;max-width:320px;height:auto;image-rendering:pixelated';
+    b.innerHTML=''; b.appendChild(c); b.style.display='block';
+    $('#toolOut').innerHTML=`Resolusi ${S}×${S} px, latar putih<br><a href="${c.toDataURL('image/png')}" download="qr-spill.png"><button>Unduh PNG</button></a>`;
+  }catch{ $('#toolOut').textContent='Teks terlalu panjang untuk QR. Persingkat dulu.'; } }
 async function toCanvas(file,max){ const bmp=await createImageBitmap(file); const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
   const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(bmp,0,0,c.width,c.height); return c; }
